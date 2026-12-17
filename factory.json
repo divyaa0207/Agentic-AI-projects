@@ -1,0 +1,551 @@
+{
+  "name": "factory",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -16
+      ],
+      "id": "836325b8-6852-411a-b4ca-8f60c76af5ce",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8f87920-fdad-4b62-aeca-dd921f602e6b",
+              "name": "machine_id",
+              "value": "MEC101",
+              "type": "string"
+            },
+            {
+              "id": "fd1a9ab5-1e0e-44b9-ba2d-f18cd38480da",
+              "name": "temperature",
+              "value": "95",
+              "type": "string"
+            },
+            {
+              "id": "3e51ca84-4bf4-4f04-9939-8155b4280ea8",
+              "name": "vibration",
+              "value": "85",
+              "type": "string"
+            },
+            {
+              "id": "70b7e23b-f9b3-490e-a087-ca94e925a122",
+              "name": "production_status",
+              "value": "running",
+              "type": "string"
+            },
+            {
+              "id": "cb52092f-58f2-47b0-8238-15ecfcd4d188",
+              "name": "spare_part_available",
+              "value": "true",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -576,
+        -16
+      ],
+      "id": "fcf1e580-fa4e-4194-9de6-22b87d2ff61e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst d = $input.first().json;\n\nconst valid =\n  /^MEC\\d+$/.test(d.machine_id) &&\n  Number.isFinite(Number(d.temperature)) &&\n  Number.isFinite(Number(d.vibration)) &&\n  Number(d.temperature) >= -50 &&\n  Number(d.temperature) <= 300 &&\n  Number(d.vibration) >= 0 &&\n  Number(d.vibration) <= 1000;\n\nreturn [{\n  json: {\n    ...d,\n    temperature: Number(d.temperature),\n    vibration: Number(d.vibration),\n    valid\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -16
+      ],
+      "id": "4439dc92-6b58-4880-a767-526f2cd7b973",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "nJ3tNYMQHJJkYEiO",
+          "mode": "list",
+          "cachedResultName": "Factory_Maintenance_Memory",
+          "cachedResultUrl": "/projects/UfpA3yY3nVL3xKqz/datatables/nJ3tNYMQHJJkYEiO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "machine_id": "={{ $json.machine_id }}",
+            "vibration": "=\t{{ $json.vibration }}",
+            "temperature": "=\t{{ $json.temperature }}",
+            "fault": "=\t{{ $json.fault }}",
+            "maintenance_plan": "={{ $json.maintenance_plan }}",
+            "decision": "=\t{{ $json.decision }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "machine_id",
+              "displayName": "machine_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "temperature",
+              "displayName": "temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vibration",
+              "displayName": "vibration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fault",
+              "displayName": "fault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "maintenance_plan",
+              "displayName": "maintenance_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "776fb16f-35fd-4a73-bcbc-8e8cd840348a",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Smart Factory Fault Detection Agent.\n\nMachine ID: {{ $('Edit Fields').first().json.machine_id }}\nTemperature: {{ $('Edit Fields').first().json.temperature }}\nVibration: {{ $('Edit Fields').first().json.vibration }}\n\nAnalyze the machine condition.\n\nIdentify:\n1. Possible machine fault.\n2. Possible cause.\n3. Maintenance recommendation.\n4. Risk level: LOW, MEDIUM or HIGH.\n5. Human approval required: Yes or No.\n\nDo not directly control machinery.\nReturn a clear maintenance report.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "4582fa82-3efc-4613-ba2f-0a42e11935ae",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        224
+      ],
+      "id": "0919d0ed-66bb-4660-b3ef-792425161863",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nOSOYonn3a3PLpFN",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst report = $input.first().json;\n\nconst text = JSON.stringify(report).toLowerCase();\n\nconst required = [\n  \"possible fault\",\n  \"possible cause\",\n  \"maintenance recommendation\",\n  \"risk level\",\n  \"human approval\"\n];\n\nconst missing = required.filter(item => !text.includes(item));\n\nreturn [{\n  json: {\n    ...report,\n    critic_status: missing.length === 0 ? \"PASS\" : \"FAIL\",\n    missing_fields: missing\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "a7b20e6a-0fbe-4563-baf8-06d375e1d2fd",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f4e817d1-65b3-4fc4-b6dc-26035530af94",
+              "leftValue": true,
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -16
+      ],
+      "id": "b8fd3bc8-7eb9-4fc3-a999-e693ab580fd8",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "nJ3tNYMQHJJkYEiO",
+          "mode": "list",
+          "cachedResultName": "Factory_Maintenance_Memory",
+          "cachedResultUrl": "/projects/UfpA3yY3nVL3xKqz/datatables/nJ3tNYMQHJJkYEiO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "machine_id": "=\t{{ $('Edit Fields').first().json.machine_id }}",
+            "temperature": "=\t{{ $('Edit Fields').first().json.temperature }}",
+            "vibration": "=\t{{ $('Edit Fields').first().json.vibration }}",
+            "fault": "AI Agent output",
+            "maintenance_plan": "AI Agent output",
+            "decision": "=\t{{ $json.critic_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "machine_id",
+              "displayName": "machine_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "temperature",
+              "displayName": "temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vibration",
+              "displayName": "vibration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fault",
+              "displayName": "fault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "maintenance_plan",
+              "displayName": "maintenance_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -16
+      ],
+      "id": "05f24b4c-0cd6-4c5a-af4a-6a114133b948",
+      "name": "Insert row1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e99a7c6e-ac7d-4e53-a9b0-01d9229d8d9c",
+              "name": "machine_id",
+              "value": "=\t{{ $('Edit Fields').first().json.machine_id }}",
+              "type": "string"
+            },
+            {
+              "id": "41d9f715-2e44-4b87-a70d-936fddfeb0eb",
+              "name": "status",
+              "value": "Saved Successfully",
+              "type": "string"
+            },
+            {
+              "id": "e5b5b027-1a64-4b82-a43b-474664c1222f",
+              "name": "critic_status",
+              "value": "\t{{ $('Critic - Validate Report').first().json.critic_status }}",
+              "type": "string"
+            },
+            {
+              "id": "1a1ce5ba-b7a9-411e-aea2-de4e1c8385ca",
+              "name": "decision",
+              "value": "Human inspection required",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        -16
+      ],
+      "id": "3132b90f-97c4-4bf6-942d-b25d65fc473c",
+      "name": "Final Maintenance Report"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "47a1d50f-4f9d-4de8-ab17-2394a125bf61",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "610ec3d1-44c0-446a-bf07-19fd82d7a0a2",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row1": {
+      "main": [
+        [
+          {
+            "node": "Final Maintenance Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "236266b2-dca4-4e2a-aaec-f7e413f3219c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3010f3691972dafbe5d0f645b5d24a9402c26f23fa0b372accaa13809955a74e"
+  },
+  "nodeGroups": [],
+  "id": "1Tdk04ket5V3l8AB",
+  "tags": []
+}
