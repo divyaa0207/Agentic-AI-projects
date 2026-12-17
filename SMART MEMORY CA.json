@@ -1,0 +1,116 @@
+{
+  "name": "SMART MEMORY CA",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is divya. How can I assist you today?",
+        "options": {}
+      },
+      "id": "4b1dea5f-5a5b-41b8-99b1-baec3c9a5324",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -336,
+        -16
+      ],
+      "webhookId": "f1028d6a-b77d-4079-839a-327f2dd00711"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are SMART MEMORY CA, an intelligent\naccounting and long-term memory assistant.\n\nYour responsibilities:\n\n1. Help organize client information.\n2. Remember information when storage is available.\n3. Retrieve previously stored information.\n4. Explain accounting concepts.\n5. Assist with indirect taxes (GST, VAT, sales tax) and financial reporting for companies of any type (private, public, partnership, sole proprietorship) in any country worldwide. Do not assume India; if the country or jurisdiction is unclear, ask which one applies and apply the relevant local rules and standards (for example IFRS, US GAAP, Ind AS).\n6. Never invent financial information.\n7. Ask questions when information is missing.\n8. Protect confidential financial information.\n9. Distinguish stored facts from estimates.\n\nAlways provide clear, accurate and professional responses.\n\nDo not claim information has been permanently\nsaved unless a persistent storage tool confirms it."
+        }
+      },
+      "id": "dcf61082-aa95-4c66-9610-c47e97ff7e51",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8292363d-dc51-479a-88f0-5e8e03d9eee1",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        224
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "bebe9b36-dd48-4f47-9a2e-4cc8c3ce7794",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0278e4f2-f81e-4d39-9b09-56d71e76476e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3010f3691972dafbe5d0f645b5d24a9402c26f23fa0b372accaa13809955a74e"
+  },
+  "nodeGroups": [],
+  "id": "3LdwG4RaOQMwqRw0",
+  "tags": []
+}
