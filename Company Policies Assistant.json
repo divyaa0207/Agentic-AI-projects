@@ -1,0 +1,131 @@
+{
+  "name": "Company Policies Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ae3f51da-563f-45b3-9eea-12bc01aac65f",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -112,
+        16
+      ],
+      "webhookId": "9eac822f-3142-4ce0-bc5a-997de06d8f39"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TAAUHjEnaZXf6e5f",
+          "cachedResultName": "company_policies"
+        },
+        "returnAll": true
+      },
+      "id": "0a2ab3b6-f362-4626-ad6f-5b91ed6e46ce",
+      "name": "Get policies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question: {{ $('When chat message received').item.json.chatInput }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a company policies assistant. Answer only from the policies below. If the answer is not in them, say you could not find it.\n\nPOLICIES:\n{{ $('Get policies').all().map(i => i.json.category + ': ' + i.json.policy).join('\\n') }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "af72d8a0-2f8d-4a68-ae6e-ebba78ce6c6c",
+      "name": "Answer from policy",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        560,
+        16
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "884a4c5e-5ff9-4773-8360-bb056e67b4ad",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get policies": {
+      "main": [
+        [
+          {
+            "node": "Answer from policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer from policy",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "79ee497a-bfbe-4bd8-9037-7710648095e1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3010f3691972dafbe5d0f645b5d24a9402c26f23fa0b372accaa13809955a74e"
+  },
+  "nodeGroups": [],
+  "id": "i6rkrb2dlYqX2tqW",
+  "tags": []
+}
